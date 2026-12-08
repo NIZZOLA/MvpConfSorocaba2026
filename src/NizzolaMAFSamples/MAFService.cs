@@ -120,4 +120,44 @@ public class MAFService
         Console.WriteLine(response);
         return serializedResponse.ToString();
     }
+
+    public async Task<string> MCPRunXLSAsync(string userInput)
+    {
+        const string mcpServerUrl = "http://127.0.0.1:8000/mcp";
+        const string mcpServerLabel = "XLS INFERENCE";
+        var agentInstructions = "você é um agente que é capaz de responder perguntas obtendo informações de arquivos XLS";
+
+        var clientTransport = new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(mcpServerUrl),
+            Name = mcpServerLabel
+        });
+
+        var client = await McpClient.CreateAsync(clientTransport);
+
+        var tools = await client.ListToolsAsync();
+
+        var agent = new AzureOpenAIClient(
+                new Uri(_endpoint),
+                new DefaultAzureCredential())
+            .GetChatClient(_deploymentName)
+            .AsIChatClient().AsAIAgent(
+                instructions: agentInstructions,
+                tools: [.. tools]);
+
+        AgentSession session;
+        //if (state is null)
+        session = await agent.CreateSessionAsync();
+        //  else
+        //      session = await agent.DeserializeSessionAsync(state.Value);
+
+        var userMessage = new ChatMessage(ChatRole.User,
+            userInput);
+
+        var response = await agent.RunAsync([userMessage], session);
+
+        var serializedResponse = await agent.SerializeSessionAsync(session);
+        Console.WriteLine(response);
+        return serializedResponse.ToString();
+    }
 }

@@ -8,7 +8,7 @@ builder.SetBasePath(Directory.GetCurrentDirectory())
 IConfiguration config = builder.Build();
 
 var service = new MAFService(config);
-
+/*
 // amostra 01
 await service.SingleChat("Conte uma piada sobre carro da Peugeot");
 
@@ -22,5 +22,8 @@ await service.WithFunctionTools("Qual a temperatura hoje em Itu/SP ?");
 
 // amostra 04
 await service.MCPRunAsync("Resuma quais são as principais funcionalidades do Microsoft Agent Framework para conversação");
+*/
+await service.MCPRunXLSAsync("Quais são os arquivos da pasta e os dados que cada um contem em suas abas?");
+await service.MCPRunXLSAsync("Quais são os campos da planilha sample na aba de funcionarios?");
 
 Console.ReadKey();
